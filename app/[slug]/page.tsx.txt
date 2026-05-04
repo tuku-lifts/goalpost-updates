@@ -1,0 +1,25 @@
+import { supabase } from '../../lib/supabase';
+import ReactMarkdown from 'react-markdown';
+
+export default async function PostPage({ params }: { params: { slug: string } }) {
+  const { data: post } = await supabase.from('updates').select('*').eq('slug', params.slug).single();
+
+  if (!post) return <div>Notification not found.</div>;
+
+  return (
+    <article className="bg-white p-8 rounded-2xl border">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(post.json_ld) }} />
+      <h1 className="text-4xl font-bold text-blue-950 mb-6">{post.title}</h1>
+      <div className="prose prose-blue max-w-none">
+        <ReactMarkdown>{post.content}</ReactMarkdown>
+      </div>
+      <div className="mt-10 p-6 bg-blue-50 rounded-xl border border-blue-100 flex justify-between items-center">
+        <div>
+          <p className="font-bold text-blue-900">Official Notification Out</p>
+          <p className="text-sm">Check details and apply before {post.last_date}</p>
+        </div>
+        <button className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700">Apply Online</button>
+      </div>
+    </article>
+  );
+}

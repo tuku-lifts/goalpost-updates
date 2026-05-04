@@ -1,0 +1,28 @@
+import { supabase } from '../lib/supabase';
+import Link from 'next/link';
+
+export default async function Home() {
+  const { data: posts } = await supabase.from('updates').select('*').order('created_at', { ascending: false });
+
+  return (
+    <div>
+      <h1 className="text-3xl font-bold mb-8 text-blue-900">Latest Government Job Updates</h1>
+      <div className="grid gap-6">
+        {posts?.map((post) => (
+          <Link href={`/${post.slug}`} key={post.id} className="block p-6 bg-white border rounded-xl hover:shadow-md transition">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-1 rounded">{post.category}</span>
+                <h2 className="text-xl font-semibold mt-2">{post.title}</h2>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-slate-500">Apply by:</p>
+                <p className="font-medium text-red-600">{post.last_date || 'TBA'}</p>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
